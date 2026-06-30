@@ -1,0 +1,7 @@
+a) Queue in the right hand sidebar (viewing + reordering)
+b) implemented intergration with yt-dlp
+
+🪲 Bugs:
+- Seeking to a certain point of progress in the track simply restarts the song
+- Fix progress bar bug where the time remaining states:
+Infinity:NaN

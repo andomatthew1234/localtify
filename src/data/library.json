@@ -1,0 +1,49 @@
+{
+  "tracks": [
+    {
+      "id": "b84baf2c-e6a2-4ac8-b1f7-e6b64ab885cb",
+      "title": "The Greatest Show",
+      "artist": "The Greatest Showman Cast",
+      "fileName": "b84baf2c-e6a2-4ac8-b1f7-e6b64ab885cb.mp3",
+      "path": "C:\\Users\\muman\\OneDrive\\Other\\Documents\\Coding\\01MEDIA\\src\\imports\\b84baf2c-e6a2-4ac8-b1f7-e6b64ab885cb.mp3",
+      "duration": 0,
+      "dateAdded": "2026-06-29T10:44:28.079Z"
+    },
+    {
+      "id": "8674ef7a-7dde-4b91-a25c-d4a8c0b373f3",
+      "title": "mountain energy edm",
+      "artist": "Pixabay",
+      "fileName": "the_mountain-energy-edm-155588.mp3",
+      "path": "C:\\Users\\muman\\OneDrive\\Other\\Documents\\Coding\\01MEDIA\\src\\imports\\8674ef7a-7dde-4b91-a25c-d4a8c0b373f3_the_mountain-energy-edm-155588.mp3",
+      "duration": "00:00",
+      "dateAdded": "2026-06-30T01:08:05.006Z"
+    },
+    {
+      "id": "262dfdd8-b473-4869-b998-847ada1242f5",
+      "title": "Windows XP fail...",
+      "artist": "MYINSTANTS",
+      "fileName": "preview_4.mp3",
+      "path": "C:\\Users\\muman\\OneDrive\\Other\\Documents\\Coding\\01MEDIA\\src\\imports\\262dfdd8-b473-4869-b998-847ada1242f5_preview_4.mp3",
+      "duration": "00:00",
+      "dateAdded": "2026-06-30T01:23:23.004Z"
+    }
+  ],
+  "playlists": [
+    {
+      "id": "83d1f6bd-7762-4a97-9313-998a09cd60cb",
+      "name": "Mountain energy ⛰️?!",
+      "creationDate": "2026-06-30T01:24:41.664Z",
+      "trackIds": [
+        "8674ef7a-7dde-4b91-a25c-d4a8c0b373f3"
+      ]
+    },
+    {
+      "id": "ba122174-735f-4ee1-a295-7c9136dd046d",
+      "name": "❌ FAILED!!!",
+      "creationDate": "2026-06-30T01:25:12.679Z",
+      "trackIds": [
+        "262dfdd8-b473-4869-b998-847ada1242f5"
+      ]
+    }
+  ]
+}

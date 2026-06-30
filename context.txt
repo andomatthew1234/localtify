@@ -1,0 +1,116 @@
+Project Blueprint: Electron Media Library Application
+
+This document outlines the architectural design, user experience layout, and technical implementation plan for a local desktop media library tool built with Electron. The application provides a Spotify-like experience for managing and playing local audio files.
+1. Project Requirements & Scope
+Core Features
+
+    Media Ingestion: Import .mp3 and .wav files from anywhere on the local filesystem. Imported tracks are physically copied into a dedicated /imports/ directory inside the application root.
+
+    Centralized Library: An automatic, non-destructive "All Songs" view that aggregates every imported track.
+
+    Playlist Engine: Create, read, update, and delete (CRUD) custom playlists. Individual tracks can belong to multiple playlists simultaneously.
+
+    Custom Audio Engine: Full playback control (Play, Pause, Skip Next, Skip Previous) using a completely custom-styled progress/seek bar, bypassing the default browser HTML5 media controller UI.
+
+Technical Guardrails
+
+    Runtime: Electron (Main and Renderer process separation).
+
+    Security: Strict IPC isolation using preload.js and contextBridge (nodeIntegration: false, contextIsolation: true).
+
+    Storage Engine: Flat-file .json database records stored in the /data/ application directory to manage playlists and track metadata.
+
+    Frontend Stack: Semantically clean HTML5, component-driven CSS variables for modern styling, and modular Vanilla JavaScript for high-performance DOM manipulation without framework overhead.
+
+2. System Architecture & Directory Structure
+
+The application will maintain a strict separation of concerns, ensuring that file system mutations happen exclusively in the Main process while the UI interacts safely over an IPC bridge.
+Plaintext
+
+media-library-app/
+├── package.json
+├── src/
+│   ├── main.js                 # Electron main entry point (FS operations, Window orchestration)
+│   ├── preload.js              # Secure IPC Gateway via contextBridge
+│   ├── data/
+│   │   └── library.json        # Database for tracks, playlists, and structural states
+│   ├── imports/                # Target repository directory for copied audio assets
+│   └── renderer/
+│       ├── index.html          # Application UI layout
+│       ├── styles.css          # Customized UI styling (Spotify dark theme aesthetic)
+│       └── app.js              # UI rendering logic, event handlers, and HTML5 Audio instantiation
+
+3. Data Schema (/data/library.json)
+
+The state of the user's library is tracked in a relational, flat JSON structure. Tracks are treated as independent entities indexed by a unique identifier (id), allowing playlists to reference them multiple times without duplicating file assets.
+JSON
+
+{
+  "tracks": [
+    {
+      "id": "uuid-or-timestamp-1",
+      "title": "Song Title",
+      "artist": "Unknown Artist",
+      "fileName": "song_file_1.mp3",
+      "path": "./imports/song_file_1.mp3",
+      "duration": 184,
+      "dateAdded": "2026-06-29T18:18:39Z"
+    }
+  ],
+  "playlists": [
+    {
+      "id": "playlist-uuid-1",
+      "name": "My Favorites",
+      "creationDate": "2026-06-29T18:18:39Z",
+      "trackIds": ["uuid-or-timestamp-1"]
+    }
+  ]
+}
+
+4. UI/UX Component Layout
+
+The interface is structured into three primary structural blocks maximizing scannability and screen real estate:
+Plaintext
+
++-----------------------------------------------------------------------+
+|  SIDEBAR (Tiles)         |  MAIN CONTENT VIEW                         |
+|                          |                                            |
+|  +--------------------+  |  Playlist Title / "All Songs"              |
+|  | [Tile] All Songs   |  |  [Import Tracks Button]                    |
+|  +--------------------+  |                                            |
+|  +--------------------+  |  +--------------------------------------+  |
+|  | [Tile] Playlist 1  |  |  | # | Title    | Artist     | Duration |  |
+|  +--------------------+  |  |---|----------|------------|----------|  |
+|  +--------------------+  |  | 1 | Track A  | Artist X   | 03:45    |  |
+|  | [Tile] Playlist 2  |  |  | 2 | Track B  | Artist Y   | 04:12    |  |
+|  +--------------------+  |  +--------------------------------------+  |
+|                          |                                            |
++-----------------------------------------------------------------------+
+|  PERSISTENT BOTTOM PLAYER BAR                                         |
+|  [Track Info]    [ Prev ] [ Play/Pause ] [ Next ]    [--Custom Slider--]
++-----------------------------------------------------------------------+
+
+    Left Sidebar (Library Tiles): Displays navigation options as discrete interactive visual tiles, starting with a permanent "All Songs" master tile followed by user-created playlist tiles.
+
+    Middle/Main Content Area: Dynamic contextual list showcasing the tracks inside the currently selected view. Includes data-column layouts (Title, Artist, Duration) and actionable options like importing new tracks or managing playlist contents.
+
+    Bottom Persistent Player Bar: Housing unified controls for track progression. The timeline track slider will be built out of custom DOM elements (input[type="range"] styled with custom CSS track-fill webkits) to completely override system browser default media skins.
+
+5. Process Communication & Functional Flows
+A. Media Import Flow
+
+    Renderer: User clicks "Import Tracks". Renderer triggers an IPC call via window.api.importFiles().
+
+    Main Process: Opens a native dialog.showOpenDialog restricted to .mp3 and .wav extensions.
+
+    Main Process: Receives file selection, reads file metadata, generates a unique filename, copies the file payload into the /src/imports/ directory using node's fs modules, updates /src/data/library.json, and returns the updated database payload to the Renderer.
+
+    Renderer: Catches the updated data package and refreshes the current view instantly.
+
+B. Playback Pipeline
+
+    Audio execution is handled natively in the Renderer process via a single persistent new Audio() constructor.
+
+    When a track is changed or selected, the source URI pointing to the specific local file in /imports/ is loaded.
+
+    Event listeners on the Audio object (timeupdate, loadedmetadata, ended) pipe telemetry values directly to the custom-styled player bar to update durations and automatically execute sequential tracking loops (e.g., auto-advancing to the next song in the active playlist queue).
